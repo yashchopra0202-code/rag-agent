@@ -1,3 +1,5 @@
+import os
+import pytest
 from pathlib import Path
 from langchain_core.documents import Document
 import rag_core
@@ -17,3 +19,19 @@ def test_chunk_documents_splits_long_text():
     chunks = rag_core.chunk_documents([long], chunk_size=500, overlap=50)
     assert len(chunks) >= 3
     assert all(len(c.page_content) <= 500 for c in chunks)
+
+
+@pytest.mark.skipif(
+    not os.getenv("VOYAGE_API_KEY"), reason="needs VOYAGE_API_KEY"
+)
+def test_build_and_retrieve_roundtrip(tmp_path):
+    chunks = [
+        Document(page_content="The capital of France is Paris."),
+        Document(page_content="Bananas are a yellow fruit."),
+    ]
+    persist = str(tmp_path / "chroma")
+    store = rag_core.build_index(chunks, persist)
+    retriever = rag_core.get_retriever(store, k=1)
+    hits = retriever.invoke("What is the capital of France?")
+    assert hits
+    assert "Paris" in hits[0].page_content

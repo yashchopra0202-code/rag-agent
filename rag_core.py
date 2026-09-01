@@ -2,6 +2,7 @@ from langchain_core.documents import Document
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_voyageai import VoyageAIEmbeddings
+from langchain_chroma import Chroma
 
 EMBED_MODEL = "voyage-3.5"  # confirmed in Task 1
 
@@ -20,3 +21,22 @@ def chunk_documents(docs, chunk_size: int = 500, overlap: int = 50):
         chunk_size=chunk_size, chunk_overlap=overlap
     )
     return splitter.split_documents(docs)
+
+
+def build_index(chunks, persist_dir: str) -> Chroma:
+    return Chroma.from_documents(
+        documents=chunks,
+        embedding=get_embeddings(),
+        persist_directory=persist_dir,
+    )
+
+
+def load_index(persist_dir: str) -> Chroma:
+    return Chroma(
+        persist_directory=persist_dir,
+        embedding_function=get_embeddings(),
+    )
+
+
+def get_retriever(store: Chroma, k: int = 4):
+    return store.as_retriever(search_kwargs={"k": k})
