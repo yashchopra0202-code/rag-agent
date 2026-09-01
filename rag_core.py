@@ -1,3 +1,4 @@
+import os
 from langchain_core.documents import Document
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -5,6 +6,15 @@ from langchain_voyageai import VoyageAIEmbeddings
 from langchain_chroma import Chroma
 
 EMBED_MODEL = "voyage-3.5"  # confirmed in Task 1
+
+
+def require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise SystemExit(
+            f"Missing {name}. Copy .env.example to .env and set it."
+        )
+    return value
 
 
 def get_embeddings() -> VoyageAIEmbeddings:
