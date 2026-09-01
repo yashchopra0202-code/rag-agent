@@ -50,3 +50,7 @@ def load_index(persist_dir: str) -> Chroma:
 
 def get_retriever(store: Chroma, k: int = 4):
     return store.as_retriever(search_kwargs={"k": k})
+
+
+def format_docs(docs) -> str:
+    return "\n\n".join(d.page_content for d in docs)

@@ -21,6 +21,11 @@ def test_chunk_documents_splits_long_text():
     assert all(len(c.page_content) <= 500 for c in chunks)
 
 
+def test_format_docs_joins_with_blank_lines():
+    docs = [Document(page_content="one"), Document(page_content="two")]
+    assert rag_core.format_docs(docs) == "one\n\ntwo"
+
+
 @pytest.mark.skipif(
     not os.getenv("VOYAGE_API_KEY"), reason="needs VOYAGE_API_KEY"
 )
