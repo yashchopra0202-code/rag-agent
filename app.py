@@ -48,6 +48,9 @@ def main() -> None:
             continue
         try:
             print("\n" + chain.invoke(question))
+        except KeyboardInterrupt:
+            print()
+            break
         except Exception as e:  # noqa: BLE001 - surface a clean message
             print(f"Error contacting the model: {e}")
 

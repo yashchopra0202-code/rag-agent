@@ -1,6 +1,5 @@
 import os
 import pytest
-from pathlib import Path
 from langchain_core.documents import Document
 import rag_core
 
@@ -24,6 +23,21 @@ def test_chunk_documents_splits_long_text():
 def test_format_docs_joins_with_blank_lines():
     docs = [Document(page_content="one"), Document(page_content="two")]
     assert rag_core.format_docs(docs) == "one\n\ntwo"
+
+
+def test_reset_index_dir_removes_existing(tmp_path):
+    target = tmp_path / "chroma"
+    target.mkdir()
+    (target / "some_file.txt").write_text("data")
+    rag_core.reset_index_dir(str(target))
+    assert not target.exists()
+
+
+def test_reset_index_dir_noop_when_absent(tmp_path):
+    target = tmp_path / "does_not_exist"
+    assert not target.exists()
+    rag_core.reset_index_dir(str(target))
+    assert not target.exists()
 
 
 @pytest.mark.skipif(

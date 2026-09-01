@@ -1,4 +1,5 @@
 import os
+import shutil
 from langchain_core.documents import Document
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -31,6 +32,12 @@ def chunk_documents(docs, chunk_size: int = 500, overlap: int = 50):
         chunk_size=chunk_size, chunk_overlap=overlap
     )
     return splitter.split_documents(docs)
+
+
+def reset_index_dir(persist_dir: str) -> None:
+    """Remove the persisted index directory if it exists, so a fresh build replaces it."""
+    if os.path.isdir(persist_dir):
+        shutil.rmtree(persist_dir)
 
 
 def build_index(chunks, persist_dir: str) -> Chroma:
