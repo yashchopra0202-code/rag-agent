@@ -1,7 +1,11 @@
 import os
 import shutil
 from langchain_core.documents import Document
-from langchain_community.document_loaders import DirectoryLoader, TextLoader
+from langchain_community.document_loaders import (
+    DirectoryLoader,
+    PyPDFLoader,
+    TextLoader,
+)
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_voyageai import VoyageAIEmbeddings
 from langchain_chroma import Chroma
@@ -23,8 +27,14 @@ def get_embeddings() -> VoyageAIEmbeddings:
 
 
 def load_documents(data_dir: str) -> list[Document]:
-    loader = DirectoryLoader(data_dir, glob="*.txt", loader_cls=TextLoader)
-    return loader.load()
+    """Load every .txt and .pdf file under data_dir as LangChain Documents.
+
+    .txt files load as one Document each; .pdf files load as one Document
+    per page. Both feed the same chunk -> embed -> index pipeline.
+    """
+    txt_loader = DirectoryLoader(data_dir, glob="*.txt", loader_cls=TextLoader)
+    pdf_loader = DirectoryLoader(data_dir, glob="*.pdf", loader_cls=PyPDFLoader)
+    return txt_loader.load() + pdf_loader.load()
 
 
 def chunk_documents(docs, chunk_size: int = 500, overlap: int = 50):
